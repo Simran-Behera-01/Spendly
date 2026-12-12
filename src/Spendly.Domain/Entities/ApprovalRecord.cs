@@ -27,7 +27,7 @@ public class ApprovalRecord
             throw new BusinessRuleException("Expense id cannot be less than 1.");
         if (reviewerId == Guid.Empty)
             throw new BusinessRuleException("Reviewer id cannot be empty.");
-        if (!Enum.IsDefined(typeof(ApprovalDecision), decision))
+        if (!Enum.IsDefined(decision))
             throw new BusinessRuleException($"Value {decision} not defined in {nameof(ApprovalDecision)}.");
         if (decision == ApprovalDecision.Rejected && string.IsNullOrWhiteSpace(comment))
             throw new BusinessRuleException("Comment is needed when decision is rejected.");
