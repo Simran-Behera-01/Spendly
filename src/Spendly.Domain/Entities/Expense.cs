@@ -5,15 +5,6 @@ namespace Spendly.Domain.Entities;
 
 public class Expense
 {
-    private Expense(Guid employeeId, int categoryId, decimal amount, string description, DateTime expenseDate)
-    {
-        EmployeeId = employeeId;
-        CategoryId = categoryId;
-        Amount = amount;
-        Description = description;
-        ExpenseDate = expenseDate;
-        Status = ExpenseStatus.Draft;
-    }
     public int Id { get; private set; }
     public Guid EmployeeId { get; private set; }
     public int CategoryId { get; private set; }
@@ -26,6 +17,16 @@ public class Expense
     public DateTime? ReviewedAtUtc { get; private set; }
     public string? RejectionReason { get; private set; }
     public DateTime? ReimbursedAtUtc { get; private set; }
+
+    private Expense(Guid employeeId, int categoryId, decimal amount, string description, DateTime expenseDate)
+    {
+        EmployeeId = employeeId;
+        CategoryId = categoryId;
+        Amount = amount;
+        Description = description;
+        ExpenseDate = expenseDate;
+        Status = ExpenseStatus.Draft;
+    }
 
     public static Expense Create(Guid employeeId, int categoryId, decimal amount, string description, DateTime expenseDate)
     {
