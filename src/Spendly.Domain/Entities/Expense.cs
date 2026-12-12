@@ -5,96 +5,91 @@ namespace Spendly.Domain.Entities;
 
 public class Expense
 {
-    private Expense(int id, Guid employeeId, int categoryId, decimal amount, string description, DateTime expenseDate, ExpenseStatus status, DateTime? submittedAtUtc = null, Guid? reviewedById = null, DateTime? reviewedAtUtc = null, string? rejectionReason = null, DateTime? reimburseAtUtc = null)
+    private Expense(Guid employeeId, int categoryId, decimal amount, string description, DateTime expenseDate)
     {
-        Id = id; 
         EmployeeId = employeeId;
         CategoryId = categoryId;
         Amount = amount;
         Description = description;
         ExpenseDate = expenseDate;
-        Status = status;
-        SubmittedAtUtc = submittedAtUtc;
-        ReviewedById = reviewedById; 
-        ReviewedAtUtc = reviewedAtUtc;
-        RejectionReason = rejectionReason;
-        ReimburseAtUtc = reimburseAtUtc;
+        Status = ExpenseStatus.Draft;
     }
     public int Id { get; private set; }
     public Guid EmployeeId { get;  private set; }
     public int CategoryId { get; private set; }
     public decimal Amount { get; private set; }
-    public string Description { get; private set; } = string.Empty;
+    public string Description { get; private set; } 
     public DateTime ExpenseDate { get; private set; }
     public ExpenseStatus Status{ get; private set; }
     public DateTime? SubmittedAtUtc { get; private set; }
     public Guid? ReviewedById { get; private set; }
     public DateTime? ReviewedAtUtc { get; private set; }
     public string? RejectionReason { get; private set; }
-    public DateTime? ReimburseAtUtc { get; private set; }
-    public static Expense Create(int id, Guid employeeId, int categoryId, decimal amount, string description, DateTime expenseDate)
+    public DateTime? ReimbursedAtUtc { get; private set; }
+
+    public static Expense Create(Guid employeeId, int categoryId, decimal amount, string description, DateTime expenseDate)
     {
-        if (amount < 0)
+        if(employeeId == Guid.Empty)
+            throw new BusinessRuleException("Employee Id cannot be empty.");
+        if (amount <= 0)
             throw new BusinessRuleException("Amount cannot be less than zero.");
         if (string.IsNullOrWhiteSpace(description))
             throw new BusinessRuleException("Description cannot be empty.");
 
-        return new Expense(id, employeeId, categoryId, amount, description.Trim(), expenseDate, ExpenseStatus.Draft);
+        return new Expense(employeeId, categoryId, amount, description.Trim(), expenseDate);
     }
 
-    public Expense Submit(Expense expense, DateTime utcNow)
+    public void Submit(DateTime utcNow)
     {
-        CheckStatus(expense, ExpenseStatus.Draft);
+        CheckStatus(ExpenseStatus.Draft, ExpenseStatus.Submitted);
 
-        expense.Status = ExpenseStatus.Submitted;
-        expense.SubmittedAtUtc = utcNow;
-        return expense;
+        Status = ExpenseStatus.Submitted;
+        SubmittedAtUtc = utcNow;
     }
 
-    public Expense Approve(Expense expense, Guid approverId, DateTime utcNow)
+    public void Approve(Guid approverId, DateTime utcNow)
     {
-        CheckStatus(expense, ExpenseStatus.Submitted);
-        if (approverId == Guid.Empty)
-            throw new BusinessRuleException("Approver Id cannot be empty.");
-        if (expense.EmployeeId != approverId)
-            throw new BusinessRuleException($"ExpenseId :{expense.Id}, Current Status: {expense.Status}. Approver cannot be expense's owner.");
+        CheckStatus(ExpenseStatus.Submitted, ExpenseStatus.Approved);
+        EnsureValidApprover(approverId);
 
-        expense.Status = ExpenseStatus.Approved;
-        expense.ReviewedById = approverId;
-        expense.ReviewedAtUtc = utcNow;
-        return expense;
+        Status = ExpenseStatus.Approved;
+        ReviewedById = approverId;
+        ReviewedAtUtc = utcNow;
     }
 
-    public Expense Reject(Expense expense, Guid approverId, string? reason, DateTime utcNow)
+    public void Reject(Guid approverId, string? reason, DateTime utcNow)
     {
-        CheckStatus(expense, ExpenseStatus.Submitted);
-        if (approverId == Guid.Empty)
-            throw new BusinessRuleException("Approver Id cannot be empty.");
-        if (expense.EmployeeId != approverId)
-            throw new BusinessRuleException($"ExpenseId :{expense.Id}, Current Status: {expense.Status}. Approver cannot be expense's owner.");
+        CheckStatus(ExpenseStatus.Submitted, ExpenseStatus.Rejected);
+        EnsureValidApprover(approverId);
         if (string.IsNullOrWhiteSpace(reason))
-            throw new BusinessRuleException($"ExpenseId :{expense.Id}, Current Status: {expense.Status}. Reason cannot be empty.");
+            throw new BusinessRuleException($"ExpenseId :{Id}, Current Status: {Status}. Reason cannot be empty.");
 
-        expense.Status = ExpenseStatus.Rejected;
-        expense.ReviewedById = approverId;
-        expense.ReviewedAtUtc = utcNow;
-        expense.RejectionReason = reason.Trim();
-        return expense;
+        Status = ExpenseStatus.Rejected;
+        ReviewedById = approverId;
+        ReviewedAtUtc = utcNow;
+        RejectionReason = reason.Trim();
     }
 
-    public Expense MarkReimbursed(Expense expense, DateTime utcNow)
+    public void MarkReimbursed(DateTime utcNow)
     {
-        CheckStatus(expense, ExpenseStatus.Approved);
+        CheckStatus(ExpenseStatus.Approved, ExpenseStatus.Reimbursed);
        
-        expense.Status = ExpenseStatus.Reimbursed;
-        expense.ReimburseAtUtc = utcNow;
-        return expense;
+        Status = ExpenseStatus.Reimbursed;
+        ReimbursedAtUtc = utcNow;
     }
 
-    private void CheckStatus(Expense expense, ExpenseStatus status)
+    private void CheckStatus(ExpenseStatus status, ExpenseStatus action)
     {
-        if (expense.Status != status)
-            throw new BusinessRuleException($"Expense {expense.Id} cannot be {status.ToString().ToLower()} because its status is {expense.Status.ToString().ToLower()}.");
+        if (Status != status)
+            throw new BusinessRuleException($"Expense {Id} cannot be {action.ToString().ToLower()} because its status is {Status.ToString().ToLower()}. It must be {status.ToString().ToLower()}");
+    }
+
+    private void EnsureValidApprover(Guid approverId)
+    {
+        if (approverId == Guid.Empty)
+            throw new BusinessRuleException("Approver Id cannot be empty.");
+        if (EmployeeId == approverId)
+            throw new BusinessRuleException($"ExpenseId :{Id}, Current Status: {Status}. Approver cannot be expense's owner.");
     }
 
 }
