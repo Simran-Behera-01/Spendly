@@ -2,6 +2,6 @@
 
 public enum ApprovalDecision
 {
-    Approved = 0,
-    Rejected = 1
+    Approved = 1,
+    Rejected = 2
 }

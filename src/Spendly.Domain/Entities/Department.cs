@@ -17,6 +17,6 @@ public class Department
         if (string.IsNullOrWhiteSpace(name))
             throw new BusinessRuleException("Department name cannot be empty.");
 
-        return new Department(name);
+        return new Department(name.Trim());
     }
 }

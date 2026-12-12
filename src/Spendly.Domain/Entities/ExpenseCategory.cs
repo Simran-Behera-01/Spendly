@@ -16,7 +16,8 @@ public class ExpenseCategory
 
     public static ExpenseCategory Create(string name)
     {
-        if (string.IsNullOrEmpty(name)) throw new BusinessRuleException("Category name cannot be empty.");
+        if (string.IsNullOrWhiteSpace(name))
+            throw new BusinessRuleException("Category name cannot be empty.");
 
         return new ExpenseCategory(name.Trim());
     }
