@@ -30,9 +30,9 @@ public class Expense
     public static Expense Create(Guid employeeId, int categoryId, decimal amount, string description, DateTime expenseDate)
     {
         if (employeeId == Guid.Empty)
-            throw new BusinessRuleException("Employee Id cannot be empty.");
+            throw new BusinessRuleException("Employee id cannot be empty.");
         if (categoryId < 1)
-            throw new BusinessRuleException("Invalid categoryId entered. VAlue cannot be less than 1.");
+            throw new BusinessRuleException("Category id must be 1 or greater.");
         if (amount <= 0)
             throw new BusinessRuleException("Amount cannot be less than or equal to zero.");
         if (string.IsNullOrWhiteSpace(description))
@@ -64,7 +64,7 @@ public class Expense
         CheckStatus(ExpenseStatus.Submitted, ExpenseStatus.Rejected);
         EnsureValidApprover(approverId);
         if (string.IsNullOrWhiteSpace(reason))
-            throw new BusinessRuleException("Reason cannot be empty.");
+            throw new BusinessRuleException($"Expense {Id}: reason cannot be empty.");
 
         Status = ExpenseStatus.Rejected;
         ReviewedById = approverId;
@@ -89,9 +89,9 @@ public class Expense
     private void EnsureValidApprover(Guid approverId)
     {
         if (approverId == Guid.Empty)
-            throw new BusinessRuleException("Approver Id cannot be empty.");
+            throw new BusinessRuleException($"Expense {Id}: approver Id cannot be empty.");
         if (EmployeeId == approverId)
-            throw new BusinessRuleException("Approver cannot be expense's owner.");
+            throw new BusinessRuleException($"Expense {Id}: approver cannot be expense's owner.");
     }
 
 }
