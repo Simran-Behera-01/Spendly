@@ -15,12 +15,12 @@ public class Expense
         Status = ExpenseStatus.Draft;
     }
     public int Id { get; private set; }
-    public Guid EmployeeId { get;  private set; }
+    public Guid EmployeeId { get; private set; }
     public int CategoryId { get; private set; }
     public decimal Amount { get; private set; }
-    public string Description { get; private set; } 
+    public string Description { get; private set; }
     public DateTime ExpenseDate { get; private set; }
-    public ExpenseStatus Status{ get; private set; }
+    public ExpenseStatus Status { get; private set; }
     public DateTime? SubmittedAtUtc { get; private set; }
     public Guid? ReviewedById { get; private set; }
     public DateTime? ReviewedAtUtc { get; private set; }
@@ -29,10 +29,12 @@ public class Expense
 
     public static Expense Create(Guid employeeId, int categoryId, decimal amount, string description, DateTime expenseDate)
     {
-        if(employeeId == Guid.Empty)
+        if (employeeId == Guid.Empty)
             throw new BusinessRuleException("Employee Id cannot be empty.");
+        if (categoryId < 1)
+            throw new BusinessRuleException("Invalid categoryId entered. VAlue cannot be less than 1.");
         if (amount <= 0)
-            throw new BusinessRuleException("Amount cannot be less than zero.");
+            throw new BusinessRuleException("Amount cannot be less than or equal to zero.");
         if (string.IsNullOrWhiteSpace(description))
             throw new BusinessRuleException("Description cannot be empty.");
 
@@ -62,7 +64,7 @@ public class Expense
         CheckStatus(ExpenseStatus.Submitted, ExpenseStatus.Rejected);
         EnsureValidApprover(approverId);
         if (string.IsNullOrWhiteSpace(reason))
-            throw new BusinessRuleException($"ExpenseId :{Id}, Current Status: {Status}. Reason cannot be empty.");
+            throw new BusinessRuleException("Reason cannot be empty.");
 
         Status = ExpenseStatus.Rejected;
         ReviewedById = approverId;
@@ -73,15 +75,15 @@ public class Expense
     public void MarkReimbursed(DateTime utcNow)
     {
         CheckStatus(ExpenseStatus.Approved, ExpenseStatus.Reimbursed);
-       
+
         Status = ExpenseStatus.Reimbursed;
         ReimbursedAtUtc = utcNow;
     }
 
-    private void CheckStatus(ExpenseStatus status, ExpenseStatus action)
+    private void CheckStatus(ExpenseStatus requiredStatus, ExpenseStatus targetStatus)
     {
-        if (Status != status)
-            throw new BusinessRuleException($"Expense {Id} cannot be {action.ToString().ToLower()} because its status is {Status.ToString().ToLower()}. It must be {status.ToString().ToLower()}");
+        if (Status != requiredStatus)
+            throw new BusinessRuleException($"Expense {Id} cannot be {targetStatus.ToString().ToLower()} because its status is {Status.ToString().ToLower()}. It must be {requiredStatus.ToString().ToLower()}.");
     }
 
     private void EnsureValidApprover(Guid approverId)
@@ -89,7 +91,7 @@ public class Expense
         if (approverId == Guid.Empty)
             throw new BusinessRuleException("Approver Id cannot be empty.");
         if (EmployeeId == approverId)
-            throw new BusinessRuleException($"ExpenseId :{Id}, Current Status: {Status}. Approver cannot be expense's owner.");
+            throw new BusinessRuleException("Approver cannot be expense's owner.");
     }
 
 }
