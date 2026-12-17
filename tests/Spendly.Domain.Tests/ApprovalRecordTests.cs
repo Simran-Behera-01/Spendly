@@ -9,10 +9,12 @@ public class ApprovalRecordTests
     [Fact]
     public void Create_WithApprovedAndNoComment_Succeeds()
     {
-        var approvalRecord = CreateApprovalRecord();
+        var reviewerId = Guid.NewGuid();
+        var approvalRecord = CreateApprovalRecord(reviewerId: reviewerId);
 
         Assert.Equal(1, approvalRecord.ExpenseId);
         Assert.Equal(ApprovalDecision.Approved, approvalRecord.Decision);
+        Assert.Equal(reviewerId, approvalRecord.ReviewerId);
         Assert.Null(approvalRecord.Comment);
         Assert.Equal(new DateTime(2026, 12, 17), approvalRecord.DecidedAtUtc);
     }
@@ -20,10 +22,12 @@ public class ApprovalRecordTests
     [Fact]
     public void Create_WithApprovedAndComment_StoresComment()
     {
-        var approvalRecord = CreateApprovalRecord(comment: "comment");
+        var reviewerId = Guid.NewGuid();
+        var approvalRecord = CreateApprovalRecord(reviewerId: reviewerId, comment: "comment");
 
         Assert.Equal(1, approvalRecord.ExpenseId);
         Assert.Equal(ApprovalDecision.Approved, approvalRecord.Decision);
+        Assert.Equal(reviewerId, approvalRecord.ReviewerId);
         Assert.Equal("comment", approvalRecord.Comment);
         Assert.Equal(new DateTime(2026, 12, 17), approvalRecord.DecidedAtUtc);
     }
@@ -31,10 +35,12 @@ public class ApprovalRecordTests
     [Fact]
     public void Create_WithRejactedAndComment_Succeeds()
     {
-        var approvalRecord = CreateApprovalRecord(decision: ApprovalDecision.Rejected, comment: "comment");
+        var reviewerId = Guid.NewGuid();
+        var approvalRecord = CreateApprovalRecord(reviewerId: reviewerId, decision: ApprovalDecision.Rejected, comment: "comment");
 
         Assert.Equal(1, approvalRecord.ExpenseId);
         Assert.Equal(ApprovalDecision.Rejected, approvalRecord.Decision);
+        Assert.Equal(reviewerId, approvalRecord.ReviewerId);
         Assert.Equal("comment", approvalRecord.Comment);
         Assert.Equal(new DateTime(2026, 12, 17), approvalRecord.DecidedAtUtc);
     }
@@ -42,10 +48,12 @@ public class ApprovalRecordTests
     [Fact]
     public void Create_WithPaddedComment_TrimsComment()
     {
-        var approvalRecord = CreateApprovalRecord(comment: "     comment    ");
+        var reviewerId = Guid.NewGuid();
+        var approvalRecord = CreateApprovalRecord(reviewerId: reviewerId, comment: "     comment    ");
 
         Assert.Equal(1, approvalRecord.ExpenseId);
         Assert.Equal(ApprovalDecision.Approved, approvalRecord.Decision);
+        Assert.Equal(reviewerId, approvalRecord.ReviewerId);
         Assert.Equal("comment", approvalRecord.Comment);
         Assert.Equal(new DateTime(2026, 12, 17), approvalRecord.DecidedAtUtc);
     }

@@ -11,6 +11,7 @@ public class ExpenseCategoryTests
         var expenseCategory = CreateExpenseCategory();
 
         Assert.Equal("Travel", expenseCategory.Name);
+        Assert.True(expenseCategory.IsActive);
     }
 
     [Fact]

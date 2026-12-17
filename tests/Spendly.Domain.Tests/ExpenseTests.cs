@@ -17,7 +17,6 @@ public class ExpenseTests
     [Theory]
     [InlineData(0)]
     [InlineData(-1)]
-    [InlineData(-0.01)]
     public void Create_WithNonPostiveAmount_Throws(int amount)
     {
         Assert.Throws<BusinessRuleException>(() => CreateExpense(amount : amount));
@@ -53,7 +52,7 @@ public class ExpenseTests
         SubmitExpense(expense);
 
         Assert.Equal(ExpenseStatus.Submitted, expense.Status);
-        Assert.NotNull(expense.SubmittedAtUtc);
+        Assert.Equal(new DateTime(2026, 12, 13), expense.SubmittedAtUtc);
     }
 
     [Fact]
@@ -69,14 +68,15 @@ public class ExpenseTests
     [Fact]
     public void Approve_ByDifferentUser_SetsApprovedAndReviewer()
     {
+        var reviewerId = Guid.NewGuid();
         var expense = CreateExpense();
         SubmitExpense(expense);
 
-        expense.Approve(Guid.NewGuid(), new DateTime(2026, 12, 13));
+        expense.Approve(reviewerId, new DateTime(2026, 12, 13));
 
         Assert.Equal(ExpenseStatus.Approved, expense.Status);
-        Assert.NotNull(expense.ReviewedById);
-        Assert.NotNull(expense.ReviewedAtUtc);
+        Assert.Equal(reviewerId, expense.ReviewedById);
+        Assert.Equal(new DateTime(2026, 12, 13), expense.ReviewedAtUtc);
     }
 
     [Fact]
@@ -94,7 +94,7 @@ public class ExpenseTests
     {
         var expense = CreateExpense();
 
-        Assert.Throws<BusinessRuleException>(() => expense.Approve(Guid.Empty, new DateTime(2026, 12, 13)));
+        Assert.Throws<BusinessRuleException>(() => expense.Approve(Guid.NewGuid(), new DateTime(2026, 12, 13)));
 
     }
 
@@ -111,15 +111,16 @@ public class ExpenseTests
     [Fact]
     public void Reject_WithReason_SetsRejectedAndTrimsReason()
     {
+        var reviewerId = Guid.NewGuid();
         var expense = CreateExpense();
         SubmitExpense(expense);
 
-        expense.Reject(Guid.NewGuid(), "Description is not detailed enough.", new DateTime(2026, 12, 13));
+        expense.Reject(reviewerId, "Description is not detailed enough.    ", new DateTime(2026, 12, 13));
 
         Assert.Equal(ExpenseStatus.Rejected, expense.Status);
-        Assert.NotNull(expense.RejectionReason);
-        Assert.NotNull(expense.ReviewedById);
-        Assert.NotNull(expense.ReviewedAtUtc);
+        Assert.Equal("Description is not detailed enough.", expense.RejectionReason);
+        Assert.Equal(reviewerId, expense.ReviewedById);
+        Assert.Equal(new DateTime(2026, 12, 13), expense.ReviewedAtUtc);
     }
 
     [Theory]
@@ -144,11 +145,11 @@ public class ExpenseTests
         expense.MarkReimbursed(new DateTime(2026, 12, 13));
 
         Assert.Equal(ExpenseStatus.Reimbursed, expense.Status);
-        Assert.NotNull(expense.ReimbursedAtUtc);
+        Assert.Equal(new DateTime(2026, 12, 13), expense.ReimbursedAtUtc);
     }
 
     [Fact]
-    public void MarkReimbursed_WhenSubmitted_SetReimbursed()
+    public void MarkReimbursed_WhenSubmitted_Throws()
     {
         var expense = CreateExpense();
 
