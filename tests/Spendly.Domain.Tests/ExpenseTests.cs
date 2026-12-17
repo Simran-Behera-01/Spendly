@@ -17,7 +17,8 @@ public class ExpenseTests
     [Theory]
     [InlineData(0)]
     [InlineData(-1)]
-    public void Create_WithNonPostiveAmount_Throws(int amount)
+    [InlineData(-0.61)]
+    public void Create_WithNonPositiveAmount_Throws(decimal amount)
     {
         Assert.Throws<BusinessRuleException>(() => CreateExpense(amount : amount));
     }

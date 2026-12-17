@@ -33,7 +33,7 @@ public class ApprovalRecordTests
     }
 
     [Fact]
-    public void Create_WithRejactedAndComment_Succeeds()
+    public void Create_WithRejectedAndComment_Succeeds()
     {
         var reviewerId = Guid.NewGuid();
         var approvalRecord = CreateApprovalRecord(reviewerId: reviewerId, decision: ApprovalDecision.Rejected, comment: "comment");
